@@ -27,7 +27,7 @@ All public copy and links live in one file:
 - Featured videos appear only when both `cover` and `url` are set
 - Booking CTAs appear only for `booking` items with a `url` set
 - Brand inquiries always uses `mailto:adams@entermyuniverse.com`
-- ScoutViral card always links to `https://scoutviral.com`
+- The audience total adds the follower and subscriber counts from linked profiles
 
 Never put a personal Gmail address in the repo.
 

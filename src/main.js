@@ -9,7 +9,6 @@ const ICONS = {
   facebook: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#1877F2"/><path fill="#fff" d="M13.55 22V13.4h2.55l.38-3h-2.93V8.55c0-.86.27-1.5 1.5-1.5h1.6V4.35C15.85 4.28 14.7 4.15 13.45 4.15c-2.55 0-4.25 1.52-4.25 4.35v2.9H6.9v3h2.3V22h4.35z"/></svg>`,
   snapchat: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" fill="#FFFC00"/><path fill="#111" d="M12 3.9c2.55 0 4.15 1.7 4.15 4.05 0 .5 0 1.6.4 2 .28.28.75.28 1.25.48.65.22 1.05.6 1.05 1.08 0 .6-.48.98-1.12 1.25-.28.1-.6.28-.6.6 0 .65.75 1.3 1.4 1.68.48.28.65.58.65.95 0 .65-.65 1.12-1.6 1.12-.38 0-.75-.1-1.12-.22-.48-.16-.92-.28-1.4 0-.75.48-1.5 1.02-3.06 1.02s-2.3-.54-3.06-1.02c-.48-.28-.92-.16-1.4 0-.37.12-.74.22-1.12.22-.95 0-1.6-.47-1.6-1.12 0-.37.17-.67.65-.95.65-.38 1.4-1.03 1.4-1.68 0-.32-.32-.5-.6-.6-.64-.27-1.12-.65-1.12-1.25 0-.48.4-.86 1.05-1.08.5-.2.97-.2 1.25-.48.4-.4.4-1.5.4-2C7.85 5.6 9.45 3.9 12 3.9z"/></svg>`,
   chevron: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  arrow: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   mail: `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 7.5 12 13l7.5-5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 
@@ -52,13 +51,6 @@ function formatAudience(social) {
   const n = social?.followers;
   if (typeof n !== "number" || !Number.isFinite(n) || n <= 0) return "";
   return `${formatCompact(n)} ${audienceUnit(social)}`;
-}
-
-function totalChipLabel() {
-  if (content.totalFollowersLabel?.trim()) return content.totalFollowersLabel.trim();
-  const n = content.totalFollowers;
-  if (typeof n !== "number" || !Number.isFinite(n) || n <= 0) return "";
-  return formatCompact(n);
 }
 
 function monthlyViewsLabel() {
@@ -106,7 +98,7 @@ function initCountUps() {
   const totalEl = document.querySelector("[data-count-total]");
   if (totalEl) {
     const target = Number(totalEl.dataset.countTotal) || 0;
-    const finalLabel = totalEl.dataset.countFinal || totalChipLabel();
+    const finalLabel = totalEl.dataset.countFinal || formatCompact(target);
     animateCount(totalEl, target, {
       duration: 1600,
       delay: 180,
@@ -147,13 +139,18 @@ function initials(name) {
     .join("");
 }
 
-function renderTotal() {
-  const label = totalChipLabel();
-  if (!label) return "";
-  const target =
-    typeof content.totalFollowers === "number" && content.totalFollowers > 0
-      ? content.totalFollowers
-      : 0;
+function renderTotal(socials) {
+  const total = socials.reduce((sum, { followers }) => {
+    return Number.isFinite(followers) && followers > 0 ? sum + followers : sum;
+  }, 0);
+  if (!total) return "";
+
+  const milestone = 50_000;
+  // Allow the 500K+ label starting at 490K, as requested.
+  const target = total >= 490_000 && total < 500_000
+    ? 500_000
+    : Math.floor(total / milestone) * milestone || total;
+  const label = formatCompact(target);
 
   const viewsLabel = monthlyViewsLabel();
   const viewsTarget =
@@ -222,8 +219,7 @@ function renderHero() {
   `;
 }
 
-function renderSocials() {
-  const items = (content.socials || []).filter((s) => s?.url?.trim());
+function renderSocials(items) {
   if (!items.length) return "";
 
   const rows = items
@@ -320,7 +316,7 @@ function renderBrandInquiry() {
     <div class="mb-6 flex flex-col gap-3">
       <a
         class="brand-btn rise inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full border border-line-bright bg-transparent px-5 py-3 text-center text-[0.95rem] font-semibold tracking-[-0.01em] text-bone [-webkit-tap-highlight-color:transparent]"
-        style="--d:460ms"
+        style="--d:100ms"
         href="mailto:${escapeHtml(email)}"
       >
         <span class="brand-btn-icon grid h-5 w-5 place-items-center text-ember [&_svg]:h-[18px] [&_svg]:w-[18px]" aria-hidden="true">${ICONS.mail}</span>
@@ -379,43 +375,6 @@ function renderBooking() {
   `;
 }
 
-function renderScoutViral() {
-  const project = content.scoutviral;
-  if (!project?.url?.trim()) return "";
-  const logo = project.logo?.trim();
-
-  return `
-    <section class="mb-6" aria-labelledby="scoutviral-heading">
-      <a
-        class="link-row rise block rounded-[22px] border border-line bg-gradient-to-br from-bone/[0.06] to-bone/[0.015] p-5 sm:p-6 [-webkit-tap-highlight-color:transparent]"
-        style="--d:560ms"
-        href="${escapeHtml(project.url.trim())}"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <div class="flex items-start gap-4">
-          ${
-            logo
-              ? `<span class="icon-pop mt-0.5 grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border border-line bg-ink-3/90 shadow-[0_8px_20px_rgba(0,0,0,0.25)]">
-                  <img src="${escapeHtml(logo)}" alt="" width="56" height="56" class="h-full w-full object-cover" decoding="async" />
-                </span>`
-              : ""
-          }
-          <div class="min-w-0 flex-1">
-            <p class="m-0 mb-1.5 text-[0.68rem] font-semibold tracking-[0.16em] text-ember uppercase">${escapeHtml(project.role || "Founder & CEO")}</p>
-            <h2 id="scoutviral-heading" class="m-0 font-[family-name:var(--font-display)] text-[1.7rem] leading-none tracking-[-0.02em] sm:text-[1.85rem]">${escapeHtml(project.title || "ScoutViral")}</h2>
-            <p class="mt-3 mb-0 max-w-none text-[0.95rem] leading-relaxed text-bone-dim sm:text-[1rem] sm:leading-[1.55]">${escapeHtml(project.body)}</p>
-            <span class="mt-4 inline-flex items-center gap-1.5 text-[0.9rem] font-semibold text-bone">
-              ${escapeHtml(project.cta || "Explore ScoutViral")}
-              <span class="text-ember [&_svg]:h-4 [&_svg]:w-4">${ICONS.arrow}</span>
-            </span>
-          </div>
-        </div>
-      </a>
-    </section>
-  `;
-}
-
 function renderFooter() {
   return `
     <footer class="rise mt-8 text-center text-[0.75rem] tracking-[0.04em] text-bone-faint" style="--d:640ms">
@@ -428,13 +387,13 @@ function render() {
   const root = document.getElementById("app");
   if (!root) return;
 
+  const socials = (content.socials || []).filter((social) => social?.url?.trim());
   root.innerHTML = [
-    renderTotal(),
+    renderTotal(socials),
     renderHero(),
-    renderSocials(),
-    renderFeatured(),
     renderBrandInquiry(),
-    renderScoutViral(),
+    renderSocials(socials),
+    renderFeatured(),
     renderBooking(),
     renderFooter(),
   ].join("");

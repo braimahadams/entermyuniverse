@@ -4,11 +4,11 @@
  * Rules enforced by main.js:
  * - Social rows render only when `url` is set
  * - Audience counts render only when `followers` is a positive number
- * - Total audience chip renders when `totalFollowersLabel` or `totalFollowers` is set
+ * - Total audience is calculated from linked social profiles
  * - Monthly views line renders when `monthlyPostViews` or `monthlyPostViewsLabel` is set
  * - Featured videos render only when both `cover` and `url` are set
  * - Booking CTAs render only for items with a non-empty `url`
- * - Brand email and ScoutViral card always render
+ * - Brand email renders when set
  *
  * Never put a personal Gmail address in this file.
  */
@@ -19,13 +19,9 @@ export const content = {
   siteUrl: "https://entermyuniverse.com",
   metaTitle: "Adams Braimah",
   metaDescription:
-    "Creator portfolio and links for Adams Braimah. Find Instagram, TikTok, YouTube, Facebook, and Snapchat in one place — plus ScoutViral.",
+    "Creator portfolio and links for Adams Braimah. Find Instagram, TikTok, YouTube, Facebook, and Snapchat in one place.",
 
   portrait: "/portrait.webp",
-
-  /** Approved cross-platform audience chip */
-  totalFollowers: 500_000,
-  totalFollowersLabel: "500K+",
 
   /** Approved cross-platform post views (last 30 days) — manual; not live API */
   monthlyPostViews: 200_000_000,
@@ -37,8 +33,7 @@ export const content = {
       id: "instagram",
       label: "Instagram",
       url: "https://www.instagram.com/braimahadams",
-      followers: 70_000,
-      audienceLabel: "70K+ followers",
+      followers: 80_000,
     },
     {
       id: "tiktok",
@@ -82,13 +77,4 @@ export const content = {
 
   brandEmail: "adams@entermyuniverse.com",
   brandEmailLabel: "Brand inquiries",
-
-  scoutviral: {
-    role: "Founder & CEO",
-    title: "ScoutViral",
-    logo: "/scoutviral-logo.png",
-    body: "ScoutViral helps you scout proven viral Shorts from any creator, country, or language — then save what fits and recreate it for your own audience. Grow your channel and earn from it.",
-    url: "https://scoutviral.com",
-    cta: "Explore ScoutViral",
-  },
 };
