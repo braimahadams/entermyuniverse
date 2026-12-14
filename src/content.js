@@ -73,7 +73,20 @@ export const content = {
    */
   bookingTitle: "Consultation",
   bookingBlurb: "",
-  booking: [],
+  booking: [
+    {
+      label: "15 min",
+      priceLabel: "$9.99",
+      url: "https://cal.com/braimahadams/15min",
+      primary: true,
+    },
+    {
+      label: "30 min",
+      priceLabel: "$17.99",
+      url: "https://cal.com/braimahadams/30min",
+      primary: false,
+    },
+  ],
 
   brandEmail: "adams@entermyuniverse.com",
   brandEmailLabel: "Brand inquiries",
